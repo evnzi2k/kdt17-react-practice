@@ -88,3 +88,27 @@ body {
 .actions button:active {
   transform: scale(0.96);
 }
+
+.signal-red {
+  background-color: #ff484880;
+}
+
+.signal-red .message {
+  color: #be3535;
+}
+
+.signal-yellow {
+  background-color: #ffce3680;
+}
+
+.signal-yellow .message {
+  color: #c7a02b;
+}
+
+.signal-green {
+  background-color: #36dc7580;
+}
+
+.signal-green .message {
+  color: #2baf5e;
+}
