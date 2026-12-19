@@ -3,7 +3,49 @@ import "./Battery.css";
 
 function Battery() {
   // State 및 Ref 선언
+  const [battery, setBattery] = useState(40);
+  const [chargeCount, setChargeCount] = useState(null);
+  const chargeCountRef = useRef(0);
+
+  let color;
+  let message;
+
+  if (battery === 0) {
+    color = "red";
+    message = "배터리가 방전되었습니다.";
+  } else if (battery <= 20) {
+    color = "red";
+    message = "배터리가 부족합니다.";
+  } else if (battery <= 50) {
+    color = "yellow";
+    message = "배터리 충전이 필요합니다.";
+  } else if (battery <= 90) {
+    color = "green";
+    message = "배터리 사용 가능";
+  } else {
+    color = "green";
+    message = "충전이 완료되었습니다!";
+  }
+
   // 이벤트 핸들러 작성
+  function handleCharge() {
+    if (battery >= 100) return;
+    setBattery(battery + 10);
+    chargeCountRef.current += 1;
+    setChargeCount(null);
+  }
+
+  function handleUse() {
+    if (battery <= 0) return;
+    setBattery(battery - 10);
+    setChargeCount(null);
+  }
+
+  function handleReset() {
+    setBattery(40);
+    chargeCountRef.current = 0;
+    setChargeCount(null);
+  }
 
   return (
     <main className="battery-app">
@@ -15,22 +57,18 @@ function Battery() {
         <section className="battery-display">
           <p className="battery-label">BATTERY LEVEL</p>
           <p className="battery-percent">
-            <strong>40</strong>
+            <strong>{battery}</strong>
             <span>%</span>
           </p>
           <div className="battery-gauge">
             <div className="battery-body">
-              <div className="battery-cells yellow">
-                <span className="cell active"></span>
-                <span className="cell active"></span>
-                <span className="cell active"></span>
-                <span className="cell active"></span>
-                <span className="cell"></span>
-                <span className="cell"></span>
-                <span className="cell"></span>
-                <span className="cell"></span>
-                <span className="cell"></span>
-                <span className="cell"></span>
+              <div className={`battery-cells ${color}`}>
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((cell) => (
+                  <span
+                    key={cell}
+                    className={cell <= battery / 10 ? "cell active" : "cell"}
+                  />
+                ))}
               </div>
             </div>
             <div className="battery-terminal"></div>
@@ -40,12 +78,17 @@ function Battery() {
             <span>50%</span>
             <span>100%</span>
           </div>
-          <p className="battery-message yellow" aria-live="polite">
-            배터리 충전이 필요합니다.
+          <p className={`battery-message ${color}`} aria-live="polite">
+            {message}
           </p>
         </section>
         <div className="battery-actions">
-          <button type="button" className="btn-use">
+          <button
+            type="button"
+            className="btn-use"
+            onClick={handleUse}
+            disabled={battery === 0}
+          >
             <svg
               className="bi bi-dash"
               width="16"
@@ -58,7 +101,12 @@ function Battery() {
             </svg>
             사용하기
           </button>
-          <button type="button" className="btn-charge">
+          <button
+            type="button"
+            className="btn-charge"
+            onClick={handleCharge}
+            disabled={battery === 100}
+          >
             <svg
               className="bi bi-plus"
               width="16"
@@ -73,10 +121,14 @@ function Battery() {
           </button>
         </div>
         <div className="battery-footer">
-          <button type="button" className="btn-history">
+          <button
+            type="button"
+            className="btn-history"
+            onClick={() => setChargeCount(chargeCountRef.current)}
+          >
             충전 기록 확인
           </button>
-          <button type="button" className="btn-reset">
+          <button type="button" className="btn-reset" onClick={handleReset}>
             <svg
               className="bi bi-arrow-clockwise"
               width="16"
@@ -94,6 +146,11 @@ function Battery() {
             초기화
           </button>
         </div>
+        {chargeCount !== null && (
+          <section className="record">
+            <strong>누적 충전 {chargeCount}회</strong>
+          </section>
+        )}
 
         {/* 추가 미션 3. 아래 버튼의 주석을 풀고 전원이 켜지면 aria-pressed를 true로 바꿔 주세요. */}
         {/*
